@@ -8,6 +8,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="vendor/flatpickr/flatpickr.min.css">
+    <link rel="stylesheet" href="vendor/jsvectormap/jsvectormap.min.css">
 </head>
 
 <body>
@@ -113,20 +114,35 @@
                 <p class="eyebrow">Home</p>
                 <h1>Hello, <span id="hello-name"></span></h1>
                 <p class="lead">Share what you have. Book what you need for the days you need it.</p>
-                <div class="doors">
-                    <button type="button" class="door" data-page="items">
-                        <span class="door-title">My items</span>
-                        <span class="door-text">Things you publish, so someone else can book them.</span>
-                    </button>
-                    <button type="button" class="door" data-page="bookings">
-                        <span class="door-title">Bookings</span>
-                        <span class="door-text">Dates when your things are reserved, or you borrowed one.</span>
-                    </button>
-                    <button type="button" class="door" data-page="search">
-                        <span class="door-title">Search</span>
-                        <span class="door-text">Find something to borrow for a few days.</span>
-                    </button>
+                <div id="home-message" class="message"></div>
+                <div class="stats">
+                    <div class="stat">
+                        <p class="stat-line">
+                            <span id="stat-users" class="stat-value">—</span>
+                            <span class="stat-label">People</span>
+                        </p>
+                        <p class="stat-note">Signed up on the platform.</p>
+                    </div>
+                    <div class="stat">
+                        <p class="stat-line">
+                            <span id="stat-items" class="stat-value">—</span>
+                            <span class="stat-label">Items</span>
+                        </p>
+                        <p class="stat-note">Shared and still listed.</p>
+                    </div>
+                    <div class="stat">
+                        <p class="stat-line">
+                            <span id="stat-bookings" class="stat-value">—</span>
+                            <span class="stat-label">Bookings</span>
+                        </p>
+                        <p class="stat-note">Served on our platform.</p>
+                    </div>
                 </div>
+                <p class="map-caption">Our items are in these cities.</p>
+                <div class="home-map">
+                    <div id="world-map"></div>
+                </div>
+                <div id="home-notices" class="home-notices"></div>
             </section>
 
             <section id="page-items" class="page">
@@ -235,35 +251,36 @@
 
             <section id="page-search" class="page">
                 <div id="search-home">
-                <button type="button" id="search-back" class="back-btn" hidden>Back to categories</button>
-                <p class="eyebrow">Search</p>
-                <h1>Find a thing</h1>
-                <p class="lead">Look across what other people have shared, narrow it by city or category, then book the days you need.</p>
+                    <button type="button" id="search-back" class="back-btn" hidden>Back to categories</button>
+                    <p class="eyebrow">Search</p>
+                    <h1>Find a thing</h1>
+                    <p class="lead">Look across what other people have shared, narrow it by city or category, then book
+                        the days you need.</p>
 
-                <form id="search-form" class="search-row" autocomplete="off">
-                    <div class="search-field">
-                        <input type="text" id="search-input" placeholder="Search on ORCA">
-                        <button type="submit" id="search-button" class="search-submit" disabled>Search</button>
+                    <form id="search-form" class="search-row" autocomplete="off">
+                        <div class="search-field">
+                            <input type="text" id="search-input" placeholder="Search on ORCA">
+                            <button type="submit" id="search-button" class="search-submit" disabled>Search</button>
+                        </div>
+                        <div class="search-city">
+                            <label for="search-city">City</label>
+                            <select id="search-city">
+                                <option value="">Default</option>
+                            </select>
+                        </div>
+                    </form>
+
+                    <div id="search-message" class="message"></div>
+
+                    <div id="search-results-view" hidden>
+                        <div id="search-results" class="item-list"></div>
+                        <div id="search-pagination" class="search-pagination"></div>
                     </div>
-                    <div class="search-city">
-                        <label for="search-city">City</label>
-                        <select id="search-city">
-                            <option value="">Default</option>
-                        </select>
+
+                    <div id="search-browse">
+                        <p id="category-hint" class="category-hint">Or jump straight to one of these categories:</p>
+                        <div id="category-grid" class="category-grid"></div>
                     </div>
-                </form>
-
-                <div id="search-message" class="message"></div>
-
-                <div id="search-results-view" hidden>
-                    <div id="search-results" class="item-list"></div>
-                    <div id="search-pagination" class="search-pagination"></div>
-                </div>
-
-                <div id="search-browse">
-                    <p id="category-hint" class="category-hint">Or jump straight to one of these categories:</p>
-                    <div id="category-grid" class="category-grid"></div>
-                </div>
                 </div>
 
                 <div id="search-item-view" hidden>
@@ -342,6 +359,8 @@
     </div>
 
     <script src="vendor/flatpickr/flatpickr.min.js"></script>
+    <script src="vendor/jsvectormap/jsvectormap.min.js"></script>
+    <script src="vendor/jsvectormap/world.js"></script>
     <script src="app.js"></script>
 </body>
 
