@@ -26,13 +26,10 @@ CREATE TABLE bookings (
         CHECK (status IN ('reserved','active','returned','cancelled','overdue')),
     returned_at TEXT,
     amount      REAL,
-    paid        INTEGER NOT NULL DEFAULT 0,
-<<<<<<< HEAD
-    notice      TEXT, 
-=======
-    notice      TEXT,
->>>>>>> origin/dev
-    created_at  TEXT NOT NULL DEFAULT (date('now')),
+    paid         INTEGER NOT NULL DEFAULT 0,
+    notice       TEXT,
+    owner_notice TEXT,
+    created_at   TEXT NOT NULL DEFAULT (date('now')),
     CHECK (start_date <= end_date)
 );
 
