@@ -23,7 +23,10 @@ class BookingRepository {
     void updateBookingDates(int bookingId, const std::string& startDate,
                             const std::string& endDate);
     void setNotice(int bookingId, const std::string& notice);
+    void setOwnerNotice(int bookingId, const std::string& notice);
     std::vector<BookingNotice> takeNotices(int borrowerId);
+    std::vector<BookingNotice> takeOwnerNotices(int ownerId);
+    void clearNotice(int bookingId, int userId);
     int GetBusyBookingsCount();
 
    private:
