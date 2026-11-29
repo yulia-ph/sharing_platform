@@ -1,7 +1,8 @@
+#include "AuthService.h"
+
 #include <catch2/catch_test_macros.hpp>
 #include <string>
 
-#include "AuthService.h"
 #include "Database.h"
 #include "UserRepository.h"
 
@@ -19,7 +20,7 @@ void initUsersSchema(Database& db) {
     )");
 }
 
-}  
+}  // namespace
 
 TEST_CASE("AuthService::registerUser validates input and registers users", "[auth][service]") {
     Database db(":memory:");
@@ -72,7 +73,8 @@ TEST_CASE("AuthService::registerUser validates input and registers users", "[aut
     }
 }
 
-TEST_CASE("AuthService::login authenticates users and rejects invalid credentials", "[auth][service]") {
+TEST_CASE("AuthService::login authenticates users and rejects invalid credentials",
+          "[auth][service]") {
     Database db(":memory:");
     initUsersSchema(db);
     UserRepository userRepo(db);

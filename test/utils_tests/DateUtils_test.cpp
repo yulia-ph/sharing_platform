@@ -1,7 +1,7 @@
+#include "DateUtils.h"
+
 #include <catch2/catch_test_macros.hpp>
 #include <string>
-
-#include "DateUtils.h"
 
 using namespace share;
 
@@ -44,8 +44,8 @@ TEST_CASE("isValidDate validates format, ranges, and leap years", "[date][utils]
         REQUIRE_FALSE(isValidDate("2026-00-15"));
         REQUIRE_FALSE(isValidDate("2026-13-15"));
         REQUIRE_FALSE(isValidDate("2026-05-00"));
-        REQUIRE_FALSE(isValidDate("2026-04-31"));  
-        REQUIRE_FALSE(isValidDate("2026-05-32"));  
+        REQUIRE_FALSE(isValidDate("2026-04-31"));
+        REQUIRE_FALSE(isValidDate("2026-05-32"));
     }
 
     SECTION("Non-leap years reject February 29") {

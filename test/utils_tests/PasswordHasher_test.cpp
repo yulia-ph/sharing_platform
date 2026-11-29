@@ -1,7 +1,7 @@
+#include "PasswordHasher.h"
+
 #include <catch2/catch_test_macros.hpp>
 #include <string>
-
-#include "PasswordHasher.h"
 
 using share::hashPassword;
 using share::verifyPassword;
@@ -31,7 +31,8 @@ TEST_CASE("hashPassword generates valid Argon2id hashes with unique salts", "[pa
     }
 }
 
-TEST_CASE("verifyPassword validates passwords and handles invalid hashes safely", "[password][hasher]") {
+TEST_CASE("verifyPassword validates passwords and handles invalid hashes safely",
+          "[password][hasher]") {
     const std::string password = "MySecretPassword!@#";
     const std::string validHash = hashPassword(password);
 
