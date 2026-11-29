@@ -153,6 +153,9 @@ static void ensureMoneyColumns(Database& db) {
         if (!tableHasColumn(db, "bookings", "notice")) {
             db.exec("ALTER TABLE bookings ADD COLUMN notice TEXT");
         }
+        if (!tableHasColumn(db, "bookings", "owner_notice")) {
+            db.exec("ALTER TABLE bookings ADD COLUMN owner_notice TEXT");
+        }
 
         db.commit();
     } catch (...) {
@@ -276,6 +279,7 @@ void runMigrations(Database& db) {
             amount      REAL,
             paid        INTEGER NOT NULL DEFAULT 0,
             notice      TEXT,
+            owner_notice TEXT,
             created_at  TEXT NOT NULL DEFAULT (date('now')),
             CHECK (start_date <= end_date)
         );
