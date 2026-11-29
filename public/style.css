@@ -541,7 +541,8 @@ select:focus {
 /* Карточка брони на детальной странице */
 .booking-row-detailed {
     display: flex;
-    justify-content: space-between; /* Раздвигает левую и правую часть по краям */
+    justify-content: space-between;
+    /* Раздвигает левую и правую часть по краям */
     align-items: center;
     padding: 14px 18px;
     margin-bottom: 10px;
@@ -703,7 +704,7 @@ select:focus {
     font-size: 16px;
     display: flex;
     align-items: center;
-    gap: 10px; 
+    gap: 10px;
 }
 
 .booking-status {
@@ -740,6 +741,167 @@ select:focus {
     margin-bottom: 8px;
     font-size: 16px;
     color: var(--muted);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.stat {
+    padding: 22px 20px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+
+.stat-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.stat-value {
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+}
+
+.stat-label {
+    font-size: 25px;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-weight: 600;
+    color: var(--ink);
+    margin-left: 5px;
+}
+
+.stat-note {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+.map-caption {
+    margin: 28px 0 12px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.home-notices {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    width: min(300px, calc(100vw - 48px));
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    pointer-events: none;
+}
+
+.home-notice {
+    pointer-events: auto;
+    padding: 14px 16px 12px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(12, 25, 22, 0.14);
+}
+
+.home-notice p {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text);
+}
+
+.home-notice-ok {
+    margin-top: 10px;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--paper);
+    background: var(--ink);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.home-notice-ok:hover {
+    background: var(--ink-soft);
+}
+
+.home-notice-ok:disabled {
+    background: #c9c2b6;
+    color: #6e675e;
+    cursor: not-allowed;
+}
+
+.home-notice p.home-notice-error {
+    margin-top: 8px;
+    color: var(--danger);
+}
+
+.home-map {
+    margin-top: 0;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+#world-map {
+    height: 440px;
+}
+
+body>.jvm-tooltip {
+    border-radius: 10px;
+    padding: 6px 10px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+#world-map .jvm-region,
+#world-map .jvm-marker {
+    cursor: default;
+}
+
+#world-map .jvm-zoom-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    left: 14px;
+}
+
+#world-map .jvm-zoom-btn.jvm-zoomin {
+    top: 14px;
+}
+
+#world-map .jvm-zoom-btn.jvm-zoomout {
+    top: 48px;
 }
 
 .doors {
@@ -881,8 +1043,13 @@ select:focus {
         padding: 28px 20px 48px;
     }
 
+    .stats,
     .doors {
         grid-template-columns: 1fr;
+    }
+
+    #world-map {
+        height: 320px;
     }
 
     .page-head,

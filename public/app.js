@@ -41,6 +41,7 @@ function showPage(name) {
     document.querySelectorAll('.nav-btn[data-page]').forEach((button) => {
         button.classList.toggle('active', button.dataset.page === name);
     });
+    if (name === 'home') loadHome();
     if (name === 'items') showItemsList();
     if (name === 'bookings') showBookings();
     if (name === 'search') {
@@ -54,6 +55,203 @@ function showApp(username) {
     document.getElementById('auth-shell').classList.add('is-hidden');
     document.getElementById('app-screen').classList.add('is-visible');
     showPage('home');
+}
+
+const cityCacheKey = 'orca-city-coords';
+let homeRequest = 0;
+let homeMap = null;
+
+function readCityCache() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(cityCacheKey));
+        return saved && typeof saved === 'object' ? saved : {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function lookupCity(name, cache) {
+    if (Object.prototype.hasOwnProperty.call(cache, name)) return cache[name];
+    const response = await fetch(
+        'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' +
+            encodeURIComponent(name),
+        {headers: {Accept: 'application/json'}});
+    if (!response.ok) throw new Error('geocode');
+    const rows = await response.json();
+    const row = Array.isArray(rows) ? rows[0] : null;
+    const lat = row ? Number(row.lat) : NaN;
+    const lon = row ? Number(row.lon) : NaN;
+    const point = Number.isFinite(lat) && Number.isFinite(lon) ? {lat, lon} : null;
+    cache[name] = point;
+    localStorage.setItem(cityCacheKey, JSON.stringify(cache));
+    return point;
+}
+
+function drawHomeMap() {
+    const container = document.getElementById('world-map');
+    if (homeMap) {
+        homeMap.destroy();
+        homeMap = null;
+    }
+    container.replaceChildren();
+    homeMap = new jsVectorMap({
+        selector: '#world-map',
+        map: 'world',
+        zoomOnScroll: true,
+        zoomOnScrollSpeed: 0.5,
+        zoomButtons: true,
+        zoomStep: 2,
+        zoomMin: 1,
+        zoomMax: 8,
+        regionsSelectable: false,
+        markersSelectable: false,
+        regionStyle: {
+            initial: {fill: '#d7e6de', stroke: '#f7f4ee', strokeWidth: 0.7},
+            hover: {fill: '#c5dbd1', fillOpacity: 1}
+        },
+        markerStyle: {
+            initial: {fill: '#0c1916', stroke: '#fffdf8', strokeWidth: 2, r: 5},
+            hover: {fill: '#1a3330', stroke: '#b7d4c8'}
+        }
+    });
+}
+
+async function markCities(names, requestId) {
+    const cache = readCityCache();
+    for (let i = 0; i < names.length; i++) {
+        if (requestId !== homeRequest) return;
+        const name = names[i];
+        const cached = Object.prototype.hasOwnProperty.call(cache, name);
+        let point = null;
+        try {
+            point = cached ? cache[name] : await lookupCity(name, cache);
+        } catch (e) {
+            point = null;
+        }
+        if (requestId === homeRequest && homeMap && point) {
+            homeMap.addMarkers([{name, coords: [point.lat, point.lon]}]);
+        }
+        if (!cached && i < names.length - 1) await wait(1100);
+    }
+}
+
+const seenPickupsKey = 'orca-seen-pickups';
+
+function readSeenPickups() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(seenPickupsKey));
+        return Array.isArray(saved) ? saved : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function rememberPickup(bookingId) {
+    const seen = readSeenPickups();
+    if (!seen.includes(bookingId)) seen.push(bookingId);
+    localStorage.setItem(seenPickupsKey, JSON.stringify(seen));
+}
+
+function renderHomeNotices(mine, incoming) {
+    const box = document.getElementById('home-notices');
+    box.replaceChildren();
+    const seen = readSeenPickups();
+    const cards = [];
+
+    mine.forEach((booking) => {
+        if (booking.notice)
+            cards.push({id: booking.bookingId, text: booking.notice, pickup: false});
+        if (booking.canPickup && !seen.includes(booking.bookingId)) {
+            cards.push({
+                id: booking.bookingId,
+                text: 'Time to pick up ' + booking.title + '. Dates: ' + booking.startDate +
+                    ' to ' + booking.endDate + '.',
+                pickup: true
+            });
+        }
+    });
+    incoming.forEach((booking) => {
+        if (booking.notice)
+            cards.push({id: booking.bookingId, text: booking.notice, pickup: false});
+    });
+
+    cards.forEach((card) => {
+        const node = element('div', 'home-notice');
+        node.appendChild(element('p', '', card.text));
+        const button = element('button', 'home-notice-ok', 'Got it');
+        button.type = 'button';
+        button.addEventListener('click', () => dismissHomeNotice(node, card));
+        node.appendChild(button);
+        box.appendChild(node);
+    });
+}
+
+async function dismissHomeNotice(node, card) {
+    const button = node.querySelector('button');
+    button.disabled = true;
+    const error = node.querySelector('.home-notice-error');
+    if (error) error.remove();
+    if (card.pickup) {
+        rememberPickup(card.id);
+        node.remove();
+        return;
+    }
+    try {
+        await requestJson('/api/notices/read', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({bookingIds: [card.id]})
+        });
+        node.remove();
+    } catch (e) {
+        button.disabled = false;
+        if (e.status === 401) return;
+        node.appendChild(element('p', 'home-notice-error', e.message || 'Server connection error'));
+    }
+}
+
+async function loadHomeNotices(requestId) {
+    try {
+        const mine = await requestJson('/api/my-bookings');
+        if (requestId !== homeRequest) return;
+        const incoming = await requestJson('/api/incoming-bookings');
+        if (requestId !== homeRequest) return;
+        renderHomeNotices(mine, incoming);
+    } catch (e) {
+        if (e.status === 401 || requestId !== homeRequest) return;
+        showError('home-message', e.message || 'Server connection error');
+    }
+}
+
+async function loadHome() {
+    const requestId = ++homeRequest;
+    clearMessage('home-message');
+    document.getElementById('home-notices').replaceChildren();
+    loadHomeNotices(requestId);
+    try {
+        const stats = await requestJson('/api/statistics');
+        if (requestId !== homeRequest) return;
+        document.getElementById('stat-users').textContent = stats.users;
+        document.getElementById('stat-items').textContent = stats.items;
+        document.getElementById('stat-bookings').textContent = stats.bookings;
+    } catch (e) {
+        if (e.status === 401 || requestId !== homeRequest) return;
+        showError('home-message', e.message || 'Server connection error');
+    }
+
+    try {
+        const cities = await requestJson('/api/cities');
+        if (requestId !== homeRequest) return;
+        drawHomeMap();
+        markCities(cities, requestId);
+    } catch (e) {
+        if (e.status === 401 || requestId !== homeRequest) return;
+        showError('home-message', e.message || 'Server connection error');
+    }
 }
 
 function showAuth() {
@@ -923,9 +1121,10 @@ async function openSearchItem(id) {
         status.className = 'pill pill-' + (item.status === 'busy' ? 'busy' : 'free');
 
         busyRanges = bookings
-            .filter((booking) => booking.status === 'reserved' || booking.status === 'active' ||
-                booking.status === 'overdue')
-            .map((booking) => ({start: booking.startDate, end: booking.endDate}));
+                         .filter(
+                             (booking) => booking.status === 'reserved' ||
+                                 booking.status === 'active' || booking.status === 'overdue')
+                         .map((booking) => ({start: booking.startDate, end: booking.endDate}));
         ensureSearchPicker();
         searchPicker.set('minDate', 'today');
         searchPicker.clear();
