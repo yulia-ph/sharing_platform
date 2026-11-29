@@ -71,3 +71,77 @@ target_link_libraries(sharing_platform PRIVATE
 target_compile_options(sharing_platform PRIVATE
     -Wall -Wextra
 )
+
+option(BUILD_TESTING   "Build unit tests (Catch2)" ON)
+option(ENABLE_COVERAGE "Add code-coverage instrumentation (GCC / Clang)" OFF)
+
+if(ENABLE_COVERAGE)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
+        message(FATAL_ERROR
+            "ENABLE_COVERAGE needs GCC or Clang, got '${CMAKE_CXX_COMPILER_ID}'")
+    endif()
+    message(STATUS "Coverage instrumentation: ON (compiler=${CMAKE_CXX_COMPILER_ID})")
+    add_compile_options(--coverage -O0 -g)
+    add_link_options(--coverage)
+endif()
+
+if(BUILD_TESTING)
+    file(GLOB_RECURSE PLATFORM_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
+    list(FILTER PLATFORM_SOURCES EXCLUDE REGEX "/main\\.cpp$")
+
+    add_library(platform_core STATIC ${PLATFORM_SOURCES} src/db/spellfix.c)
+    set_source_files_properties(src/db/spellfix.c PROPERTIES COMPILE_FLAGS "-DSQLITE_CORE")
+
+    target_include_directories(platform_core PUBLIC
+        src
+        src/db
+        src/domain
+        src/http
+        src/repositories
+        src/services
+        src/utils
+        ${SODIUM_INCLUDE_DIRS}
+        ${SQLITE3_DIR}
+    )
+    target_link_directories(platform_core PUBLIC ${SODIUM_LIBRARY_DIRS})
+    target_link_libraries(platform_core PUBLIC
+        sqlite3
+        ${SODIUM_LIBRARIES}
+        httplib::httplib
+        nlohmann_json::nlohmann_json
+        Threads::Threads
+    )
+    target_compile_options(platform_core PUBLIC -Wall -Wextra)
+
+    find_package(Catch2 3 QUIET)
+
+    if(NOT Catch2_FOUND)
+        message(STATUS "Catch2 not found system-wide; fetching v3.5.2 via FetchContent")
+        FetchContent_Declare(
+            Catch2
+            GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+            GIT_TAG        v3.5.2
+        )
+        FetchContent_MakeAvailable(Catch2)
+    else()
+        message(STATUS "Catch2: using system install")
+    endif()
+
+    if(catch2_SOURCE_DIR)
+        list(APPEND CMAKE_MODULE_PATH "${catch2_SOURCE_DIR}/extras")
+    else()
+        list(APPEND CMAKE_MODULE_PATH "${Catch2_DIR}")
+    endif()
+    include(CTest)
+    include(Catch)
+    enable_testing()
+
+    file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS "test/*.cpp")
+
+    foreach(_src ${TEST_SOURCES})
+        get_filename_component(_name ${_src} NAME_WE)
+        add_executable(${_name} ${_src})
+        target_link_libraries(${_name} PRIVATE platform_core Catch2::Catch2WithMain)
+        catch_discover_tests(${_name})
+    endforeach()
+endif() 
