@@ -1,0 +1,1468 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --ink: #0c1916;
+    --ink-soft: #1a3330;
+    --paper: #f4f0e8;
+    --paper-2: #fffdf8;
+    --line: #e3dcd0;
+    --text: #172421;
+    --muted: #5e6b66;
+    --sea: #b7d4c8;
+    --danger: #8d3b32;
+    --danger-bg: #f8ece8;
+    --ok: #1d6b45;
+    --ok-bg: #e7f2eb;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Avenir Next", "Segoe UI", sans-serif;
+    color: var(--text);
+    background: var(--ink);
+    overscroll-behavior-y: none;
+}
+
+.shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(300px, 1.08fr) minmax(340px, 0.92fr);
+}
+
+.brand {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 36px;
+    padding: 64px 72px 72px;
+    color: var(--paper);
+    background:
+        radial-gradient(900px 520px at 8% 108%, rgba(47, 122, 104, 0.38), transparent 58%),
+        radial-gradient(640px 420px at 92% 0%, rgba(255, 255, 255, 0.06), transparent 52%),
+        var(--ink);
+}
+
+.orca {
+    display: block;
+    color: var(--paper);
+}
+
+.orca-mark {
+    width: min(210px, 52%);
+    height: auto;
+}
+
+.brand-name {
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 76px;
+    line-height: 0.85;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+}
+
+.brand-share {
+    margin-top: 10px;
+    font-size: 38px;
+    letter-spacing: 0.14em;
+    text-transform: lowercase;
+    color: var(--sea);
+}
+
+.brand-line {
+    max-width: 26ch;
+    margin-top: 22px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: rgba(244, 240, 232, 0.74);
+}
+
+.stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 32px;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent 180px),
+        var(--paper);
+}
+
+.screen {
+    display: none;
+    width: 100%;
+    max-width: 380px;
+}
+
+.screen.active {
+    display: block;
+    animation: fadeIn 0.35s ease-out;
+}
+
+h1 {
+    margin-bottom: 28px;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 14px 15px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+select {
+    appearance: none;
+    padding-right: 44px;
+    background-color: var(--paper-2);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 5.2 L7 9.2 L11.5 5.2' fill='none' stroke='%235e6b66' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 14px 14px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--ink-soft);
+    box-shadow: 0 0 0 4px rgba(12, 25, 22, 0.08);
+}
+
+.stage button {
+    width: 100%;
+    margin-top: 8px;
+    padding: 14px 16px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--paper);
+    background: var(--ink);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.stage button:hover {
+    background: var(--ink-soft);
+}
+
+.stage button:disabled {
+    background: #c9c2b6;
+    color: #6e675e;
+    cursor: not-allowed;
+}
+
+.shell.is-hidden {
+    display: none;
+}
+
+.app {
+    display: none;
+    min-height: 100vh;
+    grid-template-columns: 248px 1fr;
+}
+
+.app.is-visible {
+    display: grid;
+}
+
+.side {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: 28px 18px 20px;
+    color: var(--paper);
+    background:
+        radial-gradient(420px 280px at 0% 100%, rgba(47, 122, 104, 0.35), transparent 60%),
+        var(--ink);
+}
+
+.side-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px;
+}
+
+.side-mark {
+    width: 48px;
+    height: auto;
+}
+
+.side-name {
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 28px;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+}
+
+.side-name span {
+    display: block;
+    margin-top: 4px;
+    font-family: "Avenir Next", "Segoe UI", sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    color: var(--sea);
+}
+
+.side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 36px;
+}
+
+.nav-btn {
+    width: 100%;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    color: rgba(244, 240, 232, 0.76);
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+    color: var(--paper);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.nav-logout {
+    margin-top: auto;
+    color: var(--sea);
+}
+
+.app-main {
+    padding: 56px 64px;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent 180px),
+        var(--paper);
+}
+
+.page {
+    display: none;
+    max-width: 880px;
+}
+
+.page.active {
+    display: block;
+    animation: fadeIn 0.35s ease-out;
+}
+
+.eyebrow {
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.lead {
+    max-width: 42ch;
+    margin-bottom: 32px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.page-head h1 {
+    margin-bottom: 0;
+}
+
+#item-form,
+#items-detail-view {
+    max-width: 520px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding: 0;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.back-btn::before {
+    content: "←";
+    font-size: 18px;
+    line-height: 1;
+}
+
+.back-btn:hover {
+    color: var(--ink-soft);
+}
+
+.solid-btn,
+.ghost-btn,
+.danger-btn {
+    padding: 7px 20px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.solid-btn {
+    color: var(--paper);
+    background: var(--ink);
+    border: none;
+}
+
+.solid-btn:hover {
+    background: var(--ink-soft);
+}
+
+.solid-btn:disabled,
+.ghost-btn:disabled,
+.danger-btn:disabled {
+    background: #c9c2b6;
+    color: #6e675e;
+    border-color: transparent;
+    cursor: not-allowed;
+}
+
+.ghost-btn {
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+}
+
+.danger-btn {
+    color: var(--danger);
+    background: var(--paper-2);
+    border: 1px solid #e4cfc9;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.item-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 18px 20px;
+    text-align: left;
+    color: var(--text);
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    cursor: pointer;
+}
+
+.item-card:hover {
+    border-color: #c9c0b2;
+}
+
+.item-card-static {
+    cursor: default;
+}
+
+.item-card-static:hover {
+    border-color: var(--line);
+}
+
+.item-card-title {
+    display: block;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 24px;
+    color: var(--ink);
+}
+
+.item-card-city {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.pill {
+    flex: none;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.pill-free {
+    color: var(--ok);
+    background: var(--ok-bg);
+}
+
+.pill-busy {
+    color: #7a5b24;
+    background: #f3ead7;
+}
+
+.empty-note {
+    font-size: 15px;
+    color: var(--muted);
+}
+
+.detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.detail-head h1 {
+    margin-bottom: 0;
+}
+
+.detail-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.detail-facts div {
+    padding: 14px 16px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+.detail-facts dt {
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.detail-facts dd {
+    font-size: 16px;
+}
+
+.detail-description {
+    margin-bottom: 18px;
+    font-size: 16px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.detail-actions {
+    margin-bottom: 32px;
+}
+
+#items-detail-view h2 {
+    margin-bottom: 12px;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* Карточка брони на детальной странице */
+.booking-row-detailed {
+    display: flex;
+    justify-content: space-between;
+    /* Раздвигает левую и правую часть по краям */
+    align-items: center;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+/* Левая часть (Имя и Даты) */
+.booking-left {
+    display: flex;
+    gap: 6px;
+}
+
+/* Правая часть (Статус) */
+.booking-right {
+    display: flex;
+    align-items: center;
+}
+
+.booking-dates {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+}
+
+#page-bookings h2 {
+    margin: 28px 0 12px;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.booking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.booking-card {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 20px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    gap: 12px;
+}
+
+.booking-main {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    column-gap: 16px;
+}
+
+.booking-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    justify-self: start;
+}
+
+.booking-card-title {
+    margin: 0;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+}
+
+.booking-main .pill {
+    justify-self: end;
+    align-self: start;
+    margin-top: 4px;
+}
+
+.booking-meta {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--muted);
+}
+
+.booking-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.booking-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.booking-due {
+    margin-left: auto;
+    text-align: right;
+}
+
+.booking-due-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.booking-due-value {
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.booking-pay-sum {
+    margin: 0 0 8px;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.pill-reserved {
+    color: #7a5b24;
+    background: #f3ead7;
+}
+
+.pill-active {
+    color: var(--ok);
+    background: var(--ok-bg);
+}
+
+.pill-overdue {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+
+.pill-returned,
+.pill-cancelled {
+    color: var(--muted);
+    background: #efeae2;
+}
+
+.booking-dates {
+    color: var(--ink);
+    font-weight: 600;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.booking-status {
+    color: var(--muted);
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(12, 25, 22, 0.46);
+}
+
+.modal-card {
+    width: min(400px, 100%);
+    padding: 28px 24px 22px;
+    background: var(--paper);
+    border-radius: 18px;
+    box-shadow: 0 18px 50px rgba(12, 25, 22, 0.18);
+}
+
+.modal-card h2 {
+    margin-bottom: 8px;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.modal-card p {
+    margin-bottom: 8px;
+    font-size: 16px;
+    color: var(--muted);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.stat {
+    padding: 22px 20px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+
+.stat-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.stat-value {
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+}
+
+.stat-label {
+    font-size: 25px;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-weight: 600;
+    color: var(--ink);
+    margin-left: 5px;
+}
+
+.stat-note {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+.map-caption {
+    margin: 28px 0 12px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.home-notices {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    width: min(300px, calc(100vw - 48px));
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    pointer-events: none;
+}
+
+.home-notice {
+    pointer-events: auto;
+    padding: 14px 16px 12px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(12, 25, 22, 0.14);
+}
+
+.home-notice p {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text);
+}
+
+.home-notice-ok {
+    margin-top: 10px;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--paper);
+    background: var(--ink);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.home-notice-ok:hover {
+    background: var(--ink-soft);
+}
+
+.home-notice-ok:disabled {
+    background: #c9c2b6;
+    color: #6e675e;
+    cursor: not-allowed;
+}
+
+.home-notice p.home-notice-error {
+    margin-top: 8px;
+    color: var(--danger);
+}
+
+.home-map {
+    margin-top: 0;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+#world-map {
+    height: 440px;
+}
+
+body>.jvm-tooltip {
+    border-radius: 10px;
+    padding: 6px 10px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+#world-map .jvm-region,
+#world-map .jvm-marker {
+    cursor: default;
+}
+
+#world-map .jvm-zoom-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    left: 14px;
+}
+
+#world-map .jvm-zoom-btn.jvm-zoomin {
+    top: 14px;
+}
+
+#world-map .jvm-zoom-btn.jvm-zoomout {
+    top: 48px;
+}
+
+.doors {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.door {
+    padding: 22px 20px;
+    text-align: left;
+    color: var(--text);
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    cursor: pointer;
+}
+
+.door:hover {
+    border-color: #c9c0b2;
+}
+
+.door-title {
+    display: block;
+    margin-bottom: 8px;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 24px;
+    color: var(--ink);
+}
+
+.door-text {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--muted);
+}
+
+.switch {
+    margin-top: 22px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.switch a {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.message {
+    display: none;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.message.error {
+    display: block;
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.message.success {
+    display: block;
+    background: var(--ok-bg);
+    color: var(--ok);
+}
+
+@media (max-width: 860px) {
+    .shell {
+        grid-template-columns: 1fr;
+    }
+
+    .brand {
+        min-height: auto;
+        gap: 18px;
+        padding: 28px 24px 26px;
+    }
+
+    .orca-mark {
+        width: 148px;
+    }
+
+    .brand-name {
+        font-size: 52px;
+    }
+
+    .brand-share {
+        font-size: 26px;
+    }
+
+    .brand-line {
+        margin-top: 14px;
+        font-size: 15px;
+    }
+
+    .stage {
+        align-items: flex-start;
+        padding: 32px 24px 48px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    .app.is-visible {
+        grid-template-columns: 1fr;
+    }
+
+    .side {
+        position: static;
+        align-self: auto;
+        height: auto;
+        min-height: 0;
+        overflow-y: visible;
+        padding: 18px 16px 14px;
+    }
+
+    .side-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        margin-top: 16px;
+    }
+
+    .nav-btn {
+        width: auto;
+    }
+
+    .nav-logout {
+        margin-top: 8px;
+    }
+
+    .app-main {
+        padding: 28px 20px 48px;
+    }
+
+    .stats,
+    .doors {
+        grid-template-columns: 1fr;
+    }
+
+    #world-map {
+        height: 320px;
+    }
+
+    .page-head,
+    .detail-head,
+    .detail-facts {
+        display: block;
+    }
+
+    .booking-main {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "dates dates"
+            "info status";
+        row-gap: 10px;
+        align-items: start;
+    }
+
+    .booking-dates-block {
+        grid-area: dates;
+    }
+
+    .booking-info {
+        grid-area: info;
+    }
+
+    .booking-main .pill {
+        grid-area: status;
+        margin-top: 2px;
+    }
+
+    .page-head .solid-btn,
+    .detail-head .pill {
+        margin-top: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .screen.active,
+    .page.active {
+        animation: none;
+    }
+}
+
+
+.bookings-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.toggle-switch {
+    display: flex;
+    background-color: #ebe7de;
+    border-radius: 11px;
+    padding: 3px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.toggle-btn {
+    padding: 8px 18px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.toggle-btn:hover {
+    color: var(--ink);
+}
+
+.toggle-btn.active {
+    background-color: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.toggle-btn.active:hover {
+    background-color: var(--ink-soft);
+}
+
+.booking-tab-content {
+    display: none;
+}
+
+.booking-tab-content.active-tab-content {
+    display: block;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.booking-dates-block {
+    justify-self: center;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 20px;
+    background-color: var(--paper);
+    border-radius: 12px;
+    width: fit-content;
+}
+
+
+.date-col {
+    gap: 2px;
+}
+
+.date-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.date-value {
+    /* Тот же красивый шрифт, что у названия, но меньше размером */
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 18px;
+    /* Было 22, стало 18 */
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.date-arrow {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* ============ Search page ============ */
+
+#page-search h1 {
+    margin-bottom: 12px;
+}
+
+#page-search .lead {
+    margin-bottom: 2px;
+}
+
+.search-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 26px;
+}
+
+.search-field {
+    display: flex;
+    flex: 1 1 585px;
+    max-width: 585px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-field:focus-within {
+    border-color: var(--ink-soft);
+    box-shadow: 0 0 0 4px rgba(12, 25, 22, 0.08);
+}
+
+.search-field input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 14px 15px;
+    font-size: 16px;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none;
+}
+
+.search-field input:focus {
+    border: none;
+    box-shadow: none;
+}
+
+.search-field input::placeholder {
+    color: #a8a094;
+}
+
+.search-submit {
+    flex: none;
+    margin: 5px 5px 5px 0;
+    padding: 9px 20px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--paper);
+    background: var(--ink);
+    border: none;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.search-submit:hover {
+    background: #2b3130;
+}
+
+.search-submit:disabled {
+    color: #6e675e;
+    background: #c9c2b6;
+    cursor: not-allowed;
+}
+
+.search-city {
+    flex: 0 1 520px;
+    max-width: 287px;
+}
+
+.search-city label {
+    margin-bottom: 8px;
+    padding-left: 16px;
+}
+
+.category-hint {
+    max-width: 42ch;
+    margin-bottom: 32px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.category-tile {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 24px 20px;
+    min-height: 80px;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 20px;
+    font-weight: 400;
+    text-align: left;
+    text-transform: capitalize;
+    color: var(--ink);
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.category-tile:hover {
+    border-color: #c9c0b2;
+}
+
+.category-tile.is-selected {
+    border-color: var(--ink);
+}
+
+/* Введённый запрос остаётся в строке поиска, но светлее */
+.search-field input.is-result {
+    color: var(--muted);
+    cursor: default;
+}
+
+#search-results-view {
+    margin-bottom: 32px;
+}
+
+.search-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.search-pagination .back-btn {
+    margin-bottom: 0;
+}
+
+.next-page-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    padding: 0;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.next-page-btn::after {
+    content: "→";
+    font-size: 18px;
+    line-height: 1;
+}
+
+.next-page-btn:hover {
+    color: var(--ink-soft);
+}
+
+#search-item-view {
+    max-width: 520px;
+}
+
+#search-item-view .detail-head h1 {
+    margin-bottom: 0;
+}
+
+.search-calendar {
+    margin-top: 8px;
+}
+
+.search-calendar .flatpickr-input {
+    display: none;
+}
+
+.search-calendar .flatpickr-calendar {
+    width: 372px !important;
+    padding: 14px 18px 16px;
+    font-family: inherit;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: none;
+}
+
+.search-calendar .flatpickr-days,
+.search-calendar .dayContainer,
+.search-calendar .flatpickr-weekdays,
+.search-calendar .flatpickr-weekdaycontainer {
+    width: 336px;
+    min-width: 336px;
+    max-width: 336px;
+}
+
+.search-calendar .flatpickr-current-month,
+.search-calendar .flatpickr-weekday,
+.search-calendar .flatpickr-monthDropdown-months {
+    color: var(--ink);
+    font-family: inherit;
+    font-weight: 600;
+}
+
+.search-calendar .flatpickr-day {
+    max-width: 48px;
+    height: 44px;
+    line-height: 44px;
+    color: var(--text);
+    border-radius: 8px;
+}
+
+.search-calendar .flatpickr-day.today {
+    border-color: var(--ink);
+}
+
+.search-calendar .flatpickr-day.selected,
+.search-calendar .flatpickr-day.startRange,
+.search-calendar .flatpickr-day.endRange {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+}
+
+.search-calendar .flatpickr-day.inRange {
+    background: #e7f0ec;
+    border-color: #e7f0ec;
+    box-shadow: -5px 0 0 #e7f0ec, 5px 0 0 #e7f0ec;
+    color: var(--ink);
+}
+
+.search-calendar .flatpickr-day.is-busy {
+    background: #f3ead7;
+    color: #7a5b24;
+    border-color: transparent;
+}
+
+.search-calendar .flatpickr-day.flatpickr-disabled:not(.is-busy) {
+    color: #c4bdb2;
+}
+
+.search-calendar .flatpickr-prev-month,
+.search-calendar .flatpickr-next-month {
+    color: var(--ink);
+    fill: var(--ink);
+}
+
+@media (max-width: 860px) {
+    .search-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-field,
+    .search-city {
+        flex: 1 1 auto;
+        max-width: none;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

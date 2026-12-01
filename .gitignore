@@ -75,3 +75,14 @@ Testing/
 .DS_Store
 Thumbs.db
 desktop.ini
+cmake-build-*/
+*.dSYM/
+main
+
+# Code coverage
+coverage.info
+coverage_filtered.info
+coverage_html/
+*.gcda
+*.gcno
+*.gcov
